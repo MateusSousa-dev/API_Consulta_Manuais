@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Environment
+.env
+
+# Storage - local persistent data
+storage/pdfs/*
+!storage/pdfs/.gitkeep
+storage/chroma_db/*
+!storage/chroma_db/.gitkeep
+*.db
