@@ -1,1 +1,39 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: techmanual_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: techmanual_db
+      MYSQL_USER: techuser
+      MYSQL_PASSWORD: techpassword123
+      MYSQL_ROOT_PASSWORD: rootpassword123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+  api:
+    build: .
+    container_name: techmanual_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://techuser:techpassword123@db:3306/techmanual_db
+      CHROMA_PERSIST_DIR: /app/storage/chroma_db
+      PDF_STORAGE_DIR: /app/storage/pdfs
+      ENVIRONMENT: production
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./storage:/app/storage
+
+volumes:
+  mysql_data:
