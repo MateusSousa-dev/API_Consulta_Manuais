@@ -4,9 +4,15 @@ import fitz
 import pytest
 from fastapi.testclient import TestClient
 
+from app.database import Base, engine
 from app.main import app
+from app.models.manual import HistoricoConsulta, Manual  # noqa: F401
 from app.schemas.schemas import DiagnosticoEstruturado
 from app.services.pdf_parser import PDFParserService
+
+# O TestClient fora de context manager não executa o lifespan do main.py,
+# então as tabelas precisam ser criadas aqui para o teste rodar em clone limpo.
+Base.metadata.create_all(bind=engine)
 
 client = TestClient(app)
 
